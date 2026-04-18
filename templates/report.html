@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bug Report — BugDetect AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="orb1"></div>
+<div class="orb2"></div>
+<div class="orb3"></div>
+
+<div class="content">
+
+    <!-- Navbar -->
+<div class="nav">
+    <div class="nav-logo">
+        <div class="nav-dot"></div>
+        <div class="nav-name">BugDetect AI</div>
+    </div>
+    <div style="display:flex; gap:12px; align-items:center;">
+        <a href="/history" class="back-link" style="margin:0;">📋 History</a>
+        <div class="nav-badge">Python Analyzer</div>
+    </div>
+</div>
+
+    <!-- Section Divider -->
+    <div class="section-divider">
+        <div class="sd-line"></div>
+        <div class="sd-label">Analysis Report</div>
+        <div class="sd-line"></div>
+    </div>
+
+    <!-- Score Card -->
+    <div class="score-card">
+        <div class="score-left">
+            <h3>Code Quality Score</h3>
+            <p>
+                {{ report.errors }} error{{ 's' if report.errors != 1 }} &nbsp;·&nbsp;
+                {{ report.warnings }} warning{{ 's' if report.warnings != 1 }} found
+            </p>
+        </div>
+        <div class="score-circle {{ report.grade.color }}">
+            <div class="score-num">{{ report.score }}</div>
+            <div class="score-label">{{ report.grade.label }}</div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="scard scard-total">
+            <div class="snum snum-t">{{ report.total }}</div>
+            <div class="slbl slbl-t">Total Bugs</div>
+        </div>
+        <div class="scard scard-err">
+            <div class="snum snum-e">{{ report.errors }}</div>
+            <div class="slbl slbl-e">Errors</div>
+        </div>
+        <div class="scard scard-warn">
+            <div class="snum snum-w">{{ report.warnings }}</div>
+            <div class="slbl slbl-w">Warnings</div>
+        </div>
+    </div>
+
+    <!-- Bug List -->
+    <div class="main-card">
+        {% if report.total == 0 %}
+            <div class="clean-box">
+                <div class="clean-icon">✅</div>
+                <div class="clean-title">No bugs found!</div>
+                <div class="clean-sub">Your code is clean. Score: 100 / Excellent 🎉</div>
+            </div>
+
+        {% else %}
+            <div class="bug-list">
+                {% for bug in report.bugs %}
+                    <div class="bcard {{ 'bcard-e' if bug.severity == 'ERROR' else 'bcard-w' }}">
+                        <div class="bicon {{ 'bicon-e' if bug.severity == 'ERROR' else 'bicon-w' }}">
+                            {{ '🔴' if bug.severity == 'ERROR' else '🟡' }}
+                        </div>
+                        <div class="binfo">
+                            <div class="btop">
+                                <div class="{{ 'btype-e' if bug.severity == 'ERROR' else 'btype-w' }}">
+                                    {{ bug.type }}
+                                </div>
+                                <div class="bline">Line {{ bug.line }}</div>
+                            </div>
+                            <div class="bmsg">{{ bug.message }}</div>
+
+                            <!-- Fix Suggestion -->
+                            <div class="suggestion">
+                                <div class="suggestion-icon">💡</div>
+                                <div class="suggestion-text">{{ bug.suggestion }}</div>
+                            </div>
+
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    <!-- Hidden Download Form -->
+<form action="/download-pdf" method="POST" id="pdf-form">
+    <input type="hidden" name="code"        value="{{ code }}">
+    <input type="hidden" name="total"       value="{{ report.total }}">
+    <input type="hidden" name="errors"      value="{{ report.errors }}">
+    <input type="hidden" name="warnings"    value="{{ report.warnings }}">
+    <input type="hidden" name="score"       value="{{ report.score }}">
+    <input type="hidden" name="grade_label" value="{{ report.grade.label }}">
+    <input type="hidden" name="bug_count"   value="{{ report.bugs|length }}">
+
+    {% for bug in report.bugs %}
+        <input type="hidden" name="bug_severity_{{ loop.index0 }}"   value="{{ bug.severity }}">
+        <input type="hidden" name="bug_type_{{ loop.index0 }}"       value="{{ bug.type }}">
+        <input type="hidden" name="bug_message_{{ loop.index0 }}"    value="{{ bug.message }}">
+        <input type="hidden" name="bug_line_{{ loop.index0 }}"       value="{{ bug.line }}">
+        <input type="hidden" name="bug_suggestion_{{ loop.index0 }}" value="{{ bug.suggestion }}">
+    {% endfor %}
+
+    <button type="submit" class="btn-primary" style="margin-top:16px;">
+        📄 Download PDF Report
+    </button>
+</form>
+
+    <a href="/" class="back-link">← Analyze Another Code</a>
+
+</div>
+</body>
+</html>

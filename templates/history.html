@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>History — BugDetect AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="orb1"></div>
+<div class="orb2"></div>
+<div class="orb3"></div>
+
+<div class="content">
+
+    <!-- Navbar -->
+    <div class="nav">
+        <div class="nav-logo">
+            <div class="nav-dot"></div>
+            <div class="nav-name">BugDetect AI</div>
+        </div>
+        <div class="nav-badge">History</div>
+    </div>
+
+    <!-- Section Divider -->
+    <div class="section-divider">
+        <div class="sd-line"></div>
+        <div class="sd-label">Past Analyses</div>
+        <div class="sd-line"></div>
+    </div>
+
+    {% if analyses %}
+        <div class="bug-list">
+            {% for a in analyses %}
+                <div class="bcard bcard-w">
+                    <div class="binfo">
+                        <div class="btop">
+                            <div class="btype-w">
+                                Analysis #{{ a.id }}
+                            </div>
+                            <div class="bline">{{ a.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+                        </div>
+
+                        <div style="display:flex; gap:16px; margin: 8px 0;">
+                            <span class="bline">🐛 {{ a.total_bugs }} bugs</span>
+                            <span class="bline">🔴 {{ a.errors }} errors</span>
+                            <span class="bline">🟡 {{ a.warnings }} warnings</span>
+                            <span class="bline 
+                                {{ 'grade-green' if a.score >= 90 else 
+                                   'grade-yellow' if a.score >= 70 else 
+                                   'grade-orange' if a.score >= 50 else 
+                                   'grade-red' }}">
+                                Score: {{ a.score }} — {{ a.grade }}
+                            </span>
+                        </div>
+
+                        <!-- Code Preview -->
+                        <div style="background:rgba(0,0,0,0.2); border-radius:8px; padding:10px; margin-top:8px;">
+                            <pre style="color:#6b7280; font-size:12px; margin:0; white-space:pre-wrap;">{{ a.code[:150] }}{% if a.code|length > 150 %}...{% endif %}</pre>
+                        </div>
+
+                        <div style="margin-top:10px;">
+                            <a href="/delete/{{ a.id }}" 
+                               onclick="return confirm('Delete this analysis?')"
+                               style="color:#ef4444; font-size:12px; text-decoration:none;">
+                                🗑 Delete
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="main-card">
+            <div class="clean-box">
+                <div class="clean-icon">📭</div>
+                <div class="clean-title">No history yet!</div>
+                <div class="clean-sub">Analyze some code first to see history here.</div>
+            </div>
+        </div>
+    {% endif %}
+
+    <a href="/" class="back-link">← Back to Analyzer</a>
+
+</div>
+</body>
+</html>

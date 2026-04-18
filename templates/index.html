@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BugDetect AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="orb1"></div>
+<div class="orb2"></div>
+<div class="orb3"></div>
+
+<div class="content">
+
+    <!-- Navbar -->
+<div class="nav">
+    <div class="nav-logo">
+        <div class="nav-dot"></div>
+        <div class="nav-name">BugDetect AI</div>
+    </div>
+    <div style="display:flex; gap:12px; align-items:center;">
+        <a href="/history" class="back-link" style="margin:0;">📋 History</a>
+        <div class="nav-badge">Python Analyzer</div>
+    </div>
+</div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-tag">
+            <div class="hero-tag-dot"></div>
+            AI-Powered Code Analysis
+        </div>
+        <h1>Detect bugs in your<br><span>Python code instantly</span></h1>
+        <p>Upload a .py file or paste your code — get a detailed bug report in seconds</p>
+    </div>
+
+    <!-- Error Message -->
+    {% if error %}
+        <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('upload', this)">Upload File</button>
+        <button class="tab" onclick="switchTab('paste', this)">Paste Code</button>
+    </div>
+
+    <!-- Form -->
+    <form action="/analyze" method="POST" enctype="multipart/form-data">
+        <div class="main-card">
+
+            <!-- Upload Section -->
+            <div id="upload-section">
+                <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+                    <div class="u-icon">📂</div>
+                    <div class="u-title">Drop your .py file here</div>
+                    <div class="u-sub"><span>Browse files</span> &nbsp;·&nbsp; Only .py files accepted</div>
+                </div>
+                <input type="file" id="file-input" name="file" accept=".py" class="file-input"
+                    onchange="document.querySelector('.u-title').textContent = this.files[0].name">
+
+                <div class="or-row">
+                    <div class="or-line"></div>
+                    <div class="or-txt">or write code directly</div>
+                    <div class="or-line"></div>
+                </div>
+            </div>
+
+            <!-- Code Section -->
+            <div class="code-wrap">
+                <div class="code-lang">PYTHON</div>
+                <textarea name="code" placeholder="def add(a, b):&#10;    result = a + b&#10;&#10;x = 10&#10;y = 20&#10;print(x)"></textarea>
+            </div>
+
+            <!-- Buttons -->
+            <div class="btn-row">
+                <button type="submit" class="btn-primary">🔍 &nbsp;Analyze Code</button>
+                <button type="button" class="btn-clear"
+                    onclick="document.querySelector('textarea').value=''">Clear</button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<script>
+function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const uploadSection = document.getElementById('upload-section');
+    uploadSection.style.display = tab === 'upload' ? 'block' : 'none';
+}
+</script>
+
+</body>
+</html>
